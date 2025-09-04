@@ -1,0 +1,78 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusReservasi {
+  MENUNGGU
+  DIKONFIRMASI
+  DITOLAK
+}
+
+model Cabang {
+  id        Int               @id @default(autoincrement())
+  nama      String
+  alamat    String?
+  // Relasi
+  reservasiMeja  ReservasiMeja[]
+  reservasiEvent ReservasiEvent[]
+}
+
+model ReservasiMeja {
+  id              Int             @id @default(autoincrement())
+  tanggalReservasi DateTime
+  jumlahOrang     Int
+  namaCustomer    String
+  kontakCustomer  String
+  catatan         String?
+  status          StatusReservasi @default(MENUNGGU)
+  createdAt       DateTime        @default(now())
+
+  // Relasi
+  cabang   Cabang @relation(fields: [cabangId], references: [id])
+  cabangId Int
+}
+
+model ReservasiEvent {
+  id            Int             @id @default(autoincrement())
+  tanggalAcara  DateTime
+  estimasiTamu  Int
+  durasiJam     Int
+  namaPIC       String
+  kontakPIC     String
+  catatan       String?
+  status        StatusReservasi @default(MENUNGGU)
+  createdAt     DateTime        @default(now())
+
+  // Relasi
+  cabang   Cabang @relation(fields: [cabangId], references: [id])
+  cabangId Int
+
+  fasilitas EventFasilitas[]
+}
+
+model Fasilitas {
+  id        Int              @id @default(autoincrement())
+  nama      String
+  events    EventFasilitas[]
+}
+
+model EventFasilitas {
+  eventId     Int
+  fasilitasId Int
+
+  event     ReservasiEvent @relation(fields: [eventId], references: [id])
+  fasilitas Fasilitas      @relation(fields: [fasilitasId], references: [id])
+
+  @@id([eventId, fasilitasId])
+}
